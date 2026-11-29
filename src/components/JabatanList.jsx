@@ -1,10 +1,11 @@
-
 "use client";
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { instansi } from "@/data/instansi";
+import { instansi as initialInstansi } from "@/data/instansi";
 import InstansiLogo from "@/components/InstansiLogo";
+import UpdateToast from "@/components/UpdateToast";
+import useInstansiSync from "@/hooks/useInstansiSync";
 
 const formatNumber = (value) =>
   value == null
@@ -14,6 +15,15 @@ const formatNumber = (value) =>
 export default function JabatanList() {
   const [query, setQuery] = useState("");
   const [sort, setSort] = useState("name");
+
+  const {
+    data: instansi,
+    notification,
+    setNotification,
+    isSyncing,
+    lastSync,
+    syncError,
+  } = useInstansiSync(initialInstansi, 15000);
 
   /* ========================================
      FILTER & SORT
@@ -67,7 +77,7 @@ export default function JabatanList() {
 
         return a.nama.localeCompare(b.nama, "id");
       });
-  }, [query, sort]);
+  }, [query, sort, instansi]);
 
   /* ========================================
      STATISTICS
@@ -110,7 +120,7 @@ export default function JabatanList() {
 
       return highest;
     }, null);
-  }, []);
+  }, [instansi]);
 
   const statistics = [
     {
@@ -135,14 +145,56 @@ export default function JabatanList() {
       <div className="container-main">
 
         {/* HEADER */}
-        <div className="mb-4">
-          <h1 className="text-3xl font-bold tracking-tight">
-            Daftar Jabatan
-          </h1>
+        <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <h1 className="text-3xl font-bold tracking-tight">
+              Daftar Jabatan
+            </h1>
 
-          <p className="mt-2 text-sm text-muted">
-            Formasi CASN 2026 khusus S-1 Teknik Informatika.
-          </p>
+            <p className="mt-2 text-sm text-muted">
+              Formasi CASN 2026 khusus S-1 Teknik Informatika.
+            </p>
+          </div>
+
+          {/* AUTO SYNC STATUS */}
+          <div className="inline-flex items-center gap-2 rounded-lg border border-neutral-200 bg-white px-3 py-2">
+            <span
+              aria-hidden="true"
+              className={`h-2 w-2 rounded-full ${
+                syncError
+                  ? "bg-red-500"
+                  : isSyncing
+                    ? "animate-pulse bg-amber-500"
+                    : lastSync
+                      ? "bg-green-500"
+                      : "bg-neutral-400"
+              }`}
+            />
+
+            <div>
+              <p className="text-[11px] font-semibold">
+                {syncError
+                  ? "Sync Failed"
+                  : isSyncing
+                    ? "Syncing..."
+                    : lastSync
+                      ? "Auto Sync Active"
+                      : "Initializing..."}
+              </p>
+              <p className="mt-0.5 text-[10px] text-muted">
+                {lastSync
+                  ? `Last sync: ${lastSync.toLocaleTimeString("id-ID")}`
+                  : "Checking updates"}
+              </p>
+            </div>
+
+            <i
+              aria-hidden="true"
+              className={`bi bi-arrow-repeat text-sm text-muted ${
+                isSyncing ? "animate-spin" : ""
+              }`}
+            />
+          </div>
         </div>
 
         {/* STATISTICS */}
@@ -443,6 +495,11 @@ export default function JabatanList() {
         </p>
 
       </div>
+
+      <UpdateToast
+        notification={notification}
+        onClose={() => setNotification(null)}
+      />
     </section>
   );
 }
