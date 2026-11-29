@@ -11,6 +11,7 @@ import kemenkop from "./kemenkop";
 import kemenkum from "./kemenkum";
 import kemenlu from "./kemenlu";
 import bgn from "./bgn";
+import polri from "./polri";
 
 export const allInstansi = [
   mahkamahAgung,
@@ -25,6 +26,7 @@ export const allInstansi = [
   kemenkum,
   kemenlu,
   bgn,
+  polri,
 ];
 
 export const instansi = allInstansi;
