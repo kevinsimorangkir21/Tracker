@@ -10,6 +10,7 @@ import kemenkeu from "./kemenkeu";
 import kemenkop from "./kemenkop";
 import kemenkum from "./kemenkum";
 import kemenlu from "./kemenlu";
+import bgn from "./bgn";
 
 export const allInstansi = [
   mahkamahAgung,
@@ -23,12 +24,11 @@ export const allInstansi = [
   kemenkop,
   kemenkum,
   kemenlu,
+  bgn,
 ];
 
-// Seluruh instansi tetap ditampilkan
 export const instansi = allInstansi;
 
-// Instansi dengan formasi sesuai
 export const availableInstansi = allInstansi.filter(
   (item) =>
     item.eligible !== false &&
@@ -36,12 +36,10 @@ export const availableInstansi = allInstansi.filter(
     (item.posisi?.length ?? 0) > 0
 );
 
-// Instansi tanpa formasi sesuai
 export const unavailableInstansi = allInstansi.filter(
   (item) => item.eligible === false
 );
 
-// Instansi menunggu verifikasi
 export const pendingInstansi = allInstansi.filter(
   (item) => item.status === "pending-verification"
 );
