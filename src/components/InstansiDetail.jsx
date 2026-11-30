@@ -4,6 +4,7 @@
 import Link from "next/link";
 import { useEffect, useState, useMemo } from "react";
 import InstansiLogo from "@/components/InstansiLogo";
+import { getSkd2026 } from "@/data/skd";
 
 /* =========================
    CONFIGURATION
@@ -168,6 +169,8 @@ function formatLabel(key) {
     minimum: "Minimum",
     cumLaude: "Formasi Cum Laude",
     papua: "Formasi Putra/Putri Papua",
+    diaspora: "Formasi Diaspora",
+    olahragawanBerprestasi: "Formasi Olahragawan Berprestasi",
   };
 
   return (
@@ -1351,17 +1354,8 @@ function EnglishRequirement({ data }) {
 ========================= */
 
 function Seleksi({ data }) {
-  const skd = data.skd;
+  const skd = getSkd2026(data.skd);
   const skb = data.skb;
-
-  if (!skd && !skb) {
-    return (
-      <EmptyState
-        icon="bi-journal-text"
-        message="Informasi SKD dan SKB belum tersedia."
-      />
-    );
-  }
 
   return (
     <div className="space-y-3">
@@ -1419,7 +1413,14 @@ function Seleksi({ data }) {
           title="Seleksi Kompetensi Dasar (SKD)"
           icon="bi-clipboard-list"
         >
+          <div className="mb-3">
+            <Note>Acuan nasional: {skd.sumber.nomor}. Jadwal dan bobot instansi mengikuti pengumuman masing-masing. Materi nasional bukan konfirmasi pembukaan formasi.</Note>
+          </div>
           <div className="divide-y divide-neutral-100">
+            <InfoRow label="Jumlah Soal" value={`${skd.jumlahSoal} soal`} />
+            <InfoRow label="Durasi Ujian" value={`${skd.durasiMenit} menit`} />
+            <InfoRow label="Nilai Maksimal" value={skd.nilaiMaksimal} />
+            <InfoRow label="Durasi Khusus Disabilitas Sensorik Netra" value={`${skd.durasiDisabilitasNetra} menit (formasi khusus disabilitas)`} />
             <InfoRow
               label="Metode Ujian"
               value={skd.metode}
@@ -1445,15 +1446,54 @@ function Seleksi({ data }) {
             />
           </div>
 
-          {skd.materi?.length > 0 && (
-            <div className="mt-3 border-t border-neutral-200 pt-3">
-              <h3 className="mb-2 text-sm font-semibold">
-                Materi SKD
-              </h3>
-
-              <BulletList items={skd.materi} />
+          <div className="mt-3 border-t border-neutral-200 pt-3">
+            <h3 className="mb-2 text-sm font-semibold">Materi SKD 2026</h3>
+            <div className="space-y-2">
+              {skd.detailMateri.map((materi) => (
+                <details key={materi.id} className="group rounded-lg border border-neutral-200 bg-white">
+                  <summary className="flex cursor-pointer list-none items-center justify-between gap-3 p-3 [&::-webkit-details-marker]:hidden">
+                    <div className="min-w-0">
+                      <p className="text-sm font-bold text-brand-ink">{materi.id}</p>
+                      <p className="mt-1 text-xs text-muted">{materi.nama}</p>
+                    </div>
+                    <div className="flex shrink-0 items-center gap-2 text-xs font-semibold text-brand-ink">
+                      {materi.jumlahSoal} soal
+                      <i className="bi bi-chevron-down transition-transform group-open:rotate-180" aria-hidden="true" />
+                    </div>
+                  </summary>
+                  <div className="space-y-3 border-t border-neutral-100 p-3">
+                    <div className="grid grid-cols-2 gap-2">
+                      <div className="rounded-lg bg-neutral-50 p-3">
+                        <p className="text-xs text-muted">Nilai maksimal</p>
+                        <p className="mt-1 text-xl font-bold text-brand-ink">{materi.nilaiMaksimal}</p>
+                      </div>
+                      <div className="rounded-lg bg-brand-soft p-3">
+                        <p className="text-xs text-brand-ink">Passing grade umum</p>
+                        <p className="mt-1 text-xl font-bold text-brand-ink">{materi.passingGrade}</p>
+                      </div>
+                    </div>
+                    {materi.kelompok.map((kelompok, index) => (
+                      <div key={kelompok.nama ?? index} className="space-y-2">
+                        {kelompok.nama && <h4 className="text-xs font-bold">{kelompok.nama}</h4>}
+                        {kelompok.items.map((item) => (
+                          <div key={item.nama} className="flex gap-2 rounded-lg border border-neutral-100 p-3">
+                            <i className="bi bi-book text-brand-ink" aria-hidden="true" />
+                            <div className="min-w-0">
+                              <p className="text-xs font-semibold">{item.nama}</p>
+                              <p className="mt-1 text-xs leading-relaxed text-muted">{item.deskripsi}</p>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    ))}
+                  </div>
+                </details>
+              ))}
             </div>
-          )}
+            <div className="mt-3">
+              <Note>TWK dan TIU: benar 5, salah atau kosong 0. TKP: bobot pilihan 1–5, kosong 0. Pembagian jumlah soal per submateri tidak dirinci dalam Kepmen.</Note>
+            </div>
+          </div>
 
           {skd.maksimalPesertaSKB && (
             <div className="mt-3">
@@ -1723,13 +1763,21 @@ function PassingGrade({ data }) {
       title="Nilai Ambang Batas SKD"
       icon="bi-bar-chart"
     >
+      <p className="mb-3 text-xs leading-relaxed text-muted">Acuan nasional; jenis kebutuhan yang tersedia tetap mengikuti formasi instansi. Formasi umum wajib memenuhi TWK, TIU, dan TKP secara terpisah.</p>
       {data == null ? (
         <p className="text-xs leading-relaxed text-muted">
           Informasi passing grade belum tersedia dalam data
           instansi. Mengikuti ketentuan resmi pemerintah.
         </p>
       ) : (
-        <PassingGradeContent data={data} />
+        <>
+          <PassingGradeContent data={Object.fromEntries(Object.entries(data).filter(([key]) => key !== "olahragawanBerprestasi"))} />
+          {data.olahragawanBerprestasi && (
+            <div className="mt-3">
+              <Note><strong>Olahragawan berprestasi:</strong> {data.olahragawanBerprestasi}</Note>
+            </div>
+          )}
+        </>
       )}
     </Panel>
   );
