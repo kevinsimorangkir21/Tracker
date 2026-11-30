@@ -1,9 +1,9 @@
-
 "use client";
 
 import { useState } from "react";
 import InstansiLogo from "@/components/InstansiLogo";
 import { documents } from "@/data/documents";
+import { skd2026 } from "@/data/skd";
 
 const tabs = [
   {
@@ -20,59 +20,6 @@ const tabs = [
     id: "skb",
     label: "Info SKB",
     icon: "bi-book",
-  },
-];
-
-/* =========================
-   SKD MATERIALS
-========================= */
-
-const skdMaterials = [
-  {
-    code: "TWK",
-    title: "Tes Wawasan Kebangsaan",
-    icon: "bi-flag",
-    description:
-      "Mengukur pengetahuan dan pemahaman wawasan kebangsaan.",
-    topics: [
-      "Nasionalisme",
-      "Integritas",
-      "Bela Negara",
-      "Pilar Negara",
-      "Bahasa Indonesia",
-    ],
-  },
-  {
-    code: "TIU",
-    title: "Tes Intelegensia Umum",
-    icon: "bi-lightbulb",
-    description:
-      "Mengukur kemampuan verbal, numerik, dan figural.",
-    topics: [
-      "Analogi",
-      "Silogisme",
-      "Kemampuan Analitis",
-      "Berhitung",
-      "Deret Angka",
-      "Perbandingan Kuantitatif",
-      "Soal Cerita",
-      "Figural",
-    ],
-  },
-  {
-    code: "TKP",
-    title: "Tes Karakteristik Pribadi",
-    icon: "bi-people",
-    description:
-      "Mengukur karakteristik pribadi dan perilaku kerja.",
-    topics: [
-      "Pelayanan Publik",
-      "Jejaring Kerja",
-      "Sosial Budaya",
-      "Teknologi Informasi",
-      "Profesionalisme",
-      "Anti Radikalisme",
-    ],
   },
 ];
 
@@ -454,126 +401,176 @@ function DocumentSection() {
 ========================= */
 
 function SKDSection() {
+  const skd = skd2026;
+  const pg = skd.passingGrade;
+  const icons = {
+    TWK: "bi-flag",
+    TIU: "bi-lightbulb",
+    TKP: "bi-people",
+  };
+  const passingRows = [
+    ["Umum", pg.umum.TWK, pg.umum.TIU, pg.umum.TKP, pg.umum.TWK + pg.umum.TIU + pg.umum.TKP],
+    ["Cum Laude", null, pg.cumLaude.TIU, null, pg.cumLaude.kumulatif],
+    ["Diaspora", null, pg.diaspora.TIU, null, pg.diaspora.kumulatif],
+    ["Disabilitas", null, pg.disabilitas.TIU, null, pg.disabilitas.kumulatif],
+    ["Putra/Putri Papua", null, pg.papua.TIU, null, pg.papua.kumulatif],
+  ];
+
   return (
     <div>
-
       {/* HEADER */}
       <div className="mb-4">
-        <h2 className="text-lg font-semibold">
-          Seleksi Kompetensi Dasar (SKD)
-        </h2>
-
+        <h2 className="text-lg font-semibold">Seleksi Kompetensi Dasar (SKD)</h2>
         <p className="mt-1 text-sm text-muted">
-          Informasi umum dan materi pembelajaran SKD.
+          Materi, mekanisme ujian, dan nilai ambang batas CPNS 2026.
         </p>
+      </div>
+
+      {/* LEGAL BASIS */}
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-neutral-200 bg-white p-4">
+        <div className="flex items-start gap-3">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-brand-soft text-lg text-brand-ink">
+            <i className="bi bi-file-earmark-text" aria-hidden="true" />
+          </div>
+          <div>
+            <p className="text-xs text-muted">Dasar hukum nasional</p>
+            <h3 className="mt-1 text-sm font-semibold">{skd.sumber.nomor}</h3>
+            <p className="mt-1 text-xs text-muted">{skd.sumber.tanggal} · Lampiran I F dan Lampiran II</p>
+          </div>
+        </div>
+        <a href={skd.sumber.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-lg border border-neutral-200 px-3 py-2 text-xs font-semibold text-brand-ink hover:border-brand hover:bg-brand-soft">
+          JDIH PANRB <i className="bi bi-box-arrow-up-right" aria-hidden="true" />
+        </a>
       </div>
 
       {/* SCHEDULE */}
       <div className="mb-4 grid gap-3 sm:grid-cols-2">
-        <ScheduleCard
-          title="Pengumuman Jadwal SKD"
-          date="27 Januari – 1 Februari 2027"
-        />
-
-        <ScheduleCard
-          title="Pelaksanaan SKD"
-          date="2 – 21 Februari 2027"
-        />
+        <ScheduleCard title="Pengumuman Jadwal SKD" date="27 Januari – 1 Februari 2027" />
+        <ScheduleCard title="Pelaksanaan SKD" date="2 – 21 Februari 2027" />
       </div>
+      <p className="mb-4 text-xs text-muted">Jadwal mengikuti pengumuman seleksi; periksa jadwal masing-masing instansi.</p>
+
+      {/* STATISTICS */}
+      <div className="mb-4 grid grid-cols-2 gap-2 lg:grid-cols-4">
+        {[
+          ["Jumlah Soal", skd.jumlahSoal, "bi-list-check"],
+          ["Durasi Normal", `${skd.durasiMenit} menit`, "bi-clock"],
+          ["Nilai Maksimal", skd.nilaiMaksimal, "bi-trophy"],
+          ["Metode Ujian", skd.metode, "bi-pc-display"],
+        ].map(([label, value, icon]) => (
+          <div key={label} className="rounded-lg border border-neutral-200 bg-white p-3">
+            <div className="flex items-center justify-between gap-2">
+              <p className="text-xs text-muted">{label}</p>
+              <i className={`bi ${icon} text-brand-ink`} aria-hidden="true" />
+            </div>
+            <p className="mt-2 text-xl font-bold text-brand-ink">{value}</p>
+          </div>
+        ))}
+      </div>
+      <p className="mb-4 text-xs leading-relaxed text-muted">
+        Durasi {skd.durasiDisabilitasNetra} menit berlaku bagi penyandang disabilitas sensorik netra yang melamar kebutuhan khusus disabilitas.
+      </p>
 
       {/* MATERIALS */}
-      <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
-        {skdMaterials.map((item) => (
-          <article
-            key={item.code}
-            className="
-              rounded-xl border
-              border-neutral-200 bg-white p-4
-            "
-          >
+      <h3 className="mb-3 text-sm font-semibold">Materi SKD 2026</h3>
+      <div className="grid grid-cols-1 items-start gap-3 md:grid-cols-3">
+        {skd.detailMateri.map((item) => (
+          <article key={item.id} className="rounded-xl border border-neutral-200 bg-white p-4">
             <div className="mb-3 flex items-center gap-3">
-              <div className="
-                flex h-10 w-10 shrink-0
-                items-center justify-center
-                rounded-lg bg-brand-soft
-                text-lg text-brand-ink
-              ">
-                <i
-                  className={`bi ${item.icon}`}
-                  aria-hidden="true"
-                />
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-brand-soft text-lg text-brand-ink">
+                <i className={`bi ${icons[item.id]}`} aria-hidden="true" />
               </div>
-
               <div>
-                <h3 className="text-lg font-bold text-brand-ink">
-                  {item.code}
-                </h3>
-
-                <p className="text-xs font-medium">
-                  {item.title}
-                </p>
+                <h4 className="text-lg font-bold text-brand-ink">{item.id}</h4>
+                <p className="text-xs font-medium">{item.nama}</p>
               </div>
             </div>
-
-            <p className="text-xs leading-relaxed text-muted">
-              {item.description}
-            </p>
-
-            <div className="
-              mt-3 border-t border-neutral-200 pt-3
-            ">
-              <h4 className="mb-2 text-xs font-semibold">
-                Materi Pembelajaran
-              </h4>
-
-              <ul className="m-0 list-none space-y-2 p-0">
-                {item.topics.map((topic) => (
-                  <li
-                    key={topic}
-                    className="
-                      flex items-start gap-2
-                      text-xs text-neutral-600
-                    "
-                  >
-                    <i
-                      className="bi bi-check2 text-brand-ink"
-                      aria-hidden="true"
-                    />
-
-                    {topic}
-                  </li>
-                ))}
-              </ul>
+            <div className="grid grid-cols-3 gap-1.5 rounded-lg bg-neutral-50 p-2 text-center">
+              {[["Soal", item.jumlahSoal], ["Maksimal", item.nilaiMaksimal], ["Ambang umum", item.passingGrade]].map(([label, value]) => (
+                <div key={label}>
+                  <p className="text-base font-bold text-brand-ink">{value}</p>
+                  <p className="text-[10px] leading-tight text-muted">{label}</p>
+                </div>
+              ))}
             </div>
-
+            <div className="mt-3 border-t border-neutral-200 pt-3">
+              {item.kelompok.map((group, index) => (
+                <div key={group.nama ?? index} className="mb-3 last:mb-0">
+                  {group.nama && <h5 className="mb-2 text-xs font-semibold text-brand-ink">{group.nama}</h5>}
+                  <div className="divide-y divide-neutral-100">
+                    {group.items.map((topic) => (
+                      <details key={topic.nama} className="group py-2">
+                        <summary className="flex cursor-pointer list-none items-start gap-2 text-xs font-medium [&::-webkit-details-marker]:hidden">
+                          <i className="bi bi-book text-brand-ink" aria-hidden="true" />
+                          <span className="flex-1">{topic.nama}</span>
+                          <i className="bi bi-chevron-down shrink-0 text-muted transition-transform group-open:rotate-180" aria-hidden="true" />
+                        </summary>
+                        <p className="mb-0 mt-2 pl-5 text-xs leading-relaxed text-muted">{topic.deskripsi}</p>
+                      </details>
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div>
           </article>
         ))}
       </div>
+      <p className="mt-2 text-xs text-muted">Klik materi untuk membaca kompetensi yang diukur. Jumlah soal per submateri tidak dirinci dalam keputusan.</p>
 
       {/* PASSING GRADE */}
-      <div className="
-        mt-4 rounded-xl border
-        border-neutral-200 p-4
-      ">
-        <h3 className="text-sm font-semibold">
-          Nilai Ambang Batas SKD
-        </h3>
-
-        <p className="mt-2 text-xs leading-relaxed text-muted">
-          Informasi passing grade, jumlah soal, dan durasi ujian
-          akan ditambahkan setelah ketentuan resmi tersedia.
-        </p>
+      <div className="mt-4 rounded-xl border border-neutral-200 p-4">
+        <h3 className="text-sm font-semibold">Nilai Ambang Batas SKD</h3>
+        <p className="mt-1 text-xs text-muted">Lampiran II · berdasarkan jenis kebutuhan.</p>
+        <div className="mt-3 overflow-x-auto">
+          <table className="w-full min-w-[420px] text-left text-xs">
+            <thead className="bg-brand-soft text-brand-ink">
+              <tr>{["Jenis kebutuhan", "TWK", "TIU", "TKP", "Kumulatif"].map((label, i) => <th key={label} scope="col" className={`px-3 py-2.5 font-semibold ${i ? "text-center" : ""}`}>{label}</th>)}</tr>
+            </thead>
+            <tbody className="divide-y divide-neutral-100">
+              {passingRows.map(([label, ...values]) => (
+                <tr key={label}>
+                  <th scope="row" className="px-3 py-3 font-medium">{label}</th>
+                  {values.map((value, i) => <td key={i} className="px-3 py-3 text-center tabular-nums">{label === "Umum" && i === 3 ? `${value}*` : value ?? "—"}</td>)}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p className="mt-3 text-xs leading-relaxed text-muted">*311 adalah penjumlahan ambang batas umum, bukan pengganti syarat minimum setiap tes. Tanda — berarti tidak ada ambang tersendiri yang ditetapkan pada kategori tersebut.</p>
+        <p className="mt-2 text-xs leading-relaxed text-muted">Olahragawan berprestasi: {pg.olahragawanBerprestasi}</p>
       </div>
 
-      {/* CAT BKN */}
-      <ResourceCard
-        icon="bi-pc-display"
-        title="Simulasi CAT BKN"
-        description="Akses informasi dan simulasi CAT melalui portal BKN."
-        url="https://cat.bkn.go.id"
-        buttonText="Buka CAT BKN"
-      />
+      {/* SCORING */}
+      <div className="mt-4 rounded-xl border border-neutral-200 p-4">
+        <h3 className="text-sm font-semibold">Sistem Penilaian</h3>
+        <div className="mt-3 overflow-x-auto">
+          <table className="w-full min-w-[360px] text-left text-xs">
+            <thead className="bg-neutral-50"><tr>{["Tes", "Benar / bobot jawaban", "Salah", "Kosong"].map(label => <th key={label} scope="col" className="px-3 py-2 font-semibold">{label}</th>)}</tr></thead>
+            <tbody className="divide-y divide-neutral-100">
+              {["TWK", "TIU", "TKP"].map(id => {
+                const score = skd.pembobotan[id];
+                return <tr key={id}><th scope="row" className="px-3 py-3 font-medium">{id}</th><td className="px-3 py-3">{id === "TKP" ? `${score.minimum}–${score.maksimum}` : score.benar}</td><td className="px-3 py-3">{id === "TKP" ? "Sesuai bobot pilihan" : score.salah}</td><td className="px-3 py-3">{score.kosong}</td></tr>;
+              })}
+            </tbody>
+          </table>
+        </div>
+      </div>
 
+      {/* PREVIOUS SCORE */}
+      <div className="mt-4 rounded-xl border border-neutral-200 p-4">
+        <h3 className="text-sm font-semibold">Penggunaan Nilai SKD 2024 dan 2026</h3>
+        <ul className="mb-0 mt-3 list-none space-y-2 p-0">
+          {skd.nilaiSKD2024.ketentuan.map(item => (
+            <li key={item} className="flex items-start gap-2 text-xs leading-relaxed text-muted"><i className="bi bi-check2 shrink-0 text-brand-ink" aria-hidden="true" />{item}</li>
+          ))}
+        </ul>
+        <div className="mt-3 rounded-lg bg-brand-soft p-3 text-xs leading-relaxed text-brand-ink">
+          <p className="mb-1 font-semibold">Ketentuan lolos ke SKB</p>
+          {skd.maksimalPesertaSKB} Memenuhi passing grade saja tidak menjamin lolos SKB.
+        </div>
+      </div>
+
+      <ResourceCard icon="bi-pc-display" title="Simulasi CAT BKN" description="Akses informasi dan simulasi CAT melalui portal BKN." url="https://cat.bkn.go.id" buttonText="Buka CAT BKN" />
     </div>
   );
 }
